@@ -500,6 +500,13 @@
     body.append(notes);
     if (reveal.comparisonNotice) body.append(el('p', 'reveal-notice', reveal.comparisonNotice));
     if (reveal.realRequestNote) body.append(el('p', 'reveal-notice', reveal.realRequestNote));
+    if (reveal.workbook) {
+      const link = el('a', 'btn btn-big', reveal.workbook.label);
+      link.href = reveal.workbook.href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      body.append(link, el('p', 'reveal-notice', reveal.workbook.hint));
+    }
   }
 
   // ------------------------------------------------------------------ 2부

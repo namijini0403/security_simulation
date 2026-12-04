@@ -70,14 +70,16 @@ describe('진행 화면 파일: 서버가 그대로 내보낸다', () => {
     }
     const script = JS_FILES.map(read).join('\n');
     const used = [...new Set([...script.matchAll(/['"`](\/api\/[a-z0-9]+)/g)].map((match) => match[1]))].sort();
-    assert.deepEqual(used, ['/api/part2', '/api/receiver', '/api/reset', '/api/reveal', '/api/state', '/api/step', '/api/switch']);
+    assert.deepEqual(used, ['/api/part2', '/api/receiver', '/api/reset', '/api/reveal', '/api/state', '/api/step', '/api/switch', '/api/workbook']);
     assert.equal((await rig.get('/api/state?since=0&limit=300')).status, 200);
     // 동작 주소는 모두 있는 주소다(없는 주소라면 404가 온다). 여기서는 아무것도 바꾸지 않는 잘못된 요청으로 확인한다.
-    for (const pathname of used.filter((item) => item !== '/api/state' && item !== '/api/reveal' && item !== '/api/reset')) {
+    for (const pathname of used.filter((item) => item !== '/api/state' && item !== '/api/reveal' && item !== '/api/reset' && item !== '/api/workbook')) {
       const response = await rig.post(pathname, { action: '없는 동작', to: '없는 단계' });
       assert.notEqual(response.status, 404, pathname);
       assert.ok(response.json && response.json.state, `${pathname} 는 거절해도 상태를 함께 돌려준다`);
     }
+    // 보충 표 API는 별도 계약이다. 공개 전에는 자료 없이 거절한다.
+    assert.equal((await rig.get('/api/workbook/meta')).status, 409);
   });
 });
 
@@ -197,7 +199,11 @@ describe('진행 화면 파일의 내용', () => {
     assert.equal(inputs.length, 1);
     assert.match(inputs[0], /type="text"/);
     assert.match(inputs[0], /id="receiver-host"/);
-    assert.doesNotMatch(html, /<(textarea|select)\b|contenteditable/i);
+    assert.doesNotMatch(html, /<textarea\b|contenteditable/i);
+    assert.doesNotMatch(read('index.html'), /<select\b/i);
+    // 보충 표의 학생·평가는 정해진 선택지만 쓰며 자유 입력을 허용하지 않는다.
+    assert.equal([...read('workbook.html').matchAll(/<select\b/g)].length, 1);
+    assert.match(read('workbook.html'), /<select id="student">/);
     const script = JS_FILES.map(read).join('\n');
     assert.doesNotMatch(script, /createElement\(\s*['"`](input|textarea|select|form)['"`]/i);
     assert.doesNotMatch(script, /contentEditable|type\s*=\s*['"`]file/i);

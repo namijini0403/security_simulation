@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>학급 평가 기록</title>
+  <link rel="stylesheet" href="workbook.css">
+  <script src="workbook.js" defer></script>
+</head>
+<body>
+  <div class="notice" data-copy="notice"></div>
+  <main>
+    <header>
+      <div><p class="eyebrow" data-copy="subtitle"></p><h1 data-copy="title"></h1></div>
+      <a href="index.html" data-copy="back"></a>
+    </header>
+    <p class="scope" data-copy="scope"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div id="workspace" hidden>
+      <section class="card editor">
+        <div class="section-head"><h2 data-copy="editorTitle"></h2><span class="tag" id="editing-id"></span></div>
+        <label for="student" data-copy="studentLabel"></label>
+        <select id="student"></select>
+        <div id="ratings" class="ratings"></div>
+        <div class="actions">
+          <button id="save" class="primary" data-copy="save" type="button"></button>
+          <button id="reload" data-copy="reload" type="button"></button>
+          <span id="message" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+      <section class="card">
+        <div class="section-head"><h2 data-copy="storedTitle"></h2><span class="tag" id="row-count"></span></div>
+        <p class="muted" data-copy="storedHint"></p>
+        <div class="table-scroll"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+      </section>
+      <details class="card" id="inspection">
+        <summary data-copy="inspect"></summary>
+        <p data-copy="inspectHint"></p>
+        <div class="actions">
+          <button id="source" data-copy="source" type="button"></button>
+          <a href="workbook.js" target="_blank" rel="noopener" data-copy="sourceFile"></a>
+        </div>
+        <pre id="source-code" hidden></pre>
+        <div class="actions">
+          <button id="no-key" data-copy="noKey" type="button"></button>
+          <button id="wrong-key" data-copy="wrongKey" type="button"></button>
+          <button id="copied-key" data-copy="copiedKey" type="button"></button>
+        </div>
+        <h3 data-copy="results"></h3>
+        <div id="responses" aria-live="polite"></div>
+        <p class="lesson" data-copy="keyLesson"></p>
+        <p class="lesson" data-copy="saveLesson"></p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

@@ -29,6 +29,8 @@ const DOC_NAMES = { readme: 'README.md', presenter: 'PRESENTER_GUIDE.md', networ
 // ---------------------------------------------------------------- 화면에 실제로 나오는 글자 모음
 
 const SCREEN = {
+  onlineHtml: read('online', 'index.html'),
+  onlineJs: read('online', 'app.js'),
   consoleHtml: read('src', 'console', 'public', 'index.html'),
   consoleJs: read('src', 'console', 'public', 'console.js'),
   appHtml: read('src', 'app', 'public', 'index.html'),

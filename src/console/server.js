@@ -26,7 +26,8 @@ import { performance } from 'node:perf_hooks';
 import { SWITCH_MESSAGES } from '../shared/access-switch.js';
 import { isSamePcAddress } from '../shared/address.js';
 import { closeServer, readJsonBody, sendError, sendJson, serveStatic } from '../shared/http.js';
-import { CLOSING, FIXED_NOTICE, REVEAL, STEPS, TEXT } from './content.js';
+import { CLOSING, FIXED_NOTICE, REVEAL, STEPS, TEXT, WORKBOOK } from './content.js';
+import { createWorkbook } from './workbook.js';
 import { createPart2 } from './part2.js';
 import { runRevealOn } from './reveal.js';
 
@@ -114,6 +115,7 @@ export function createConsole(options) {
 
   let stepIndex = 0;
   const part2 = createPart2();
+  const workbook = createWorkbook();
   /** 전체 초기화 때마다 커진다. 초기화 전에 시작한 공개의 결과는 버린다. */
   let epoch = 0;
   let closed = false;
@@ -389,6 +391,7 @@ export function createConsole(options) {
       notes: [...REVEAL.notes],
       comparisonNotice: REVEAL.comparisonNotice.replace('{app}', withCheck ? withCheck.label : ''),
       realRequestNote: REVEAL.realRequestNote,
+      workbook: { href: 'workbook.html', label: REVEAL.workbookLink, hint: REVEAL.workbookHint },
       appWithoutCheck: without ? { key: without.key, label: without.label } : null,
       appWithCheck: withCheck ? { key: withCheck.key, label: withCheck.label } : null,
     };
@@ -589,6 +592,7 @@ export function createConsole(options) {
       stepIndex = 0;
       part2.reset();
       revealed = false;
+      workbook.reset();
       revealResult = null;
       revealCount = 0;
       log = [];
@@ -685,6 +689,17 @@ export function createConsole(options) {
   // ------------------------------------------------------------------ 처리기
 
   async function handleApi(req, res, pathname) {
+    if (pathname === '/api/workbook' || pathname.startsWith('/api/workbook/')) {
+      if (!revealed || resetting) {
+        sendJson(res, 409, {
+          error: WORKBOOK.revealFirst,
+          text: { notice: FIXED_NOTICE, title: WORKBOOK.title, back: WORKBOOK.back },
+        });
+        return;
+      }
+      await workbook.handle(req, res, pathname);
+      return;
+    }
     if (pathname === '/api/state') {
       if (req.method !== 'GET') {
         sendError(res, 405, TEXT.wrongMethod);

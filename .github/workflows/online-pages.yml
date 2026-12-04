@@ -1,0 +1,42 @@
+name: Publish browser demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - online/**
+      - src/shared/data.js
+      - src/console/content.js
+      - src/console/part2.js
+      - .github/workflows/online-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: online-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '22'
+      - uses: actions/configure-pages@v6.0.0
+      - name: Build browser files only
+        run: node online/build.js
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: online/dist
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

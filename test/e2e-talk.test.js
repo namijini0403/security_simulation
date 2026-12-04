@@ -440,7 +440,7 @@ test('발표 전체: 시작 → ① → ② → ③ → ④ → 공개 → 2부 
     // 공개 뒤에만 나오는 것
     assert.deepEqual(reveal.appWithoutCheck, { key: 'app1', label: '1번 앱' });
     assert.deepEqual(reveal.appWithCheck, { key: 'app2', label: '2번 앱' });
-    assert.equal(reveal.notes.length, 3);
+    assert.equal(reveal.notes.length, 4);
     assert.match(reveal.comparisonNotice, /^2번 앱은 .*비교용 예제.*실제 학교 서비스에 그대로 쓸 수 있는 인증 체계가 아닙니다/);
     for (const entry of state.accessLog.entries) {
       const expected = entry.appNo === 2 && !['POST /api/login', 'POST /api/logout'].includes(entry.request);

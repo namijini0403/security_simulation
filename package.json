@@ -9,6 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "web:build": "node online/build.js",
     "demo": "node src/demo.js",
     "receiver": "node src/receiver/main.js",
     "test": "node --test \"test/**/*.test.js\""
